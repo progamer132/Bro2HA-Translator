@@ -281,6 +281,13 @@ Bro2HA-Translator/
 
 ---
 
+## 👥 Contributors
+
+- **[@progamer132](https://github.com/progamer132)** — Creator & Maintainer
+- **[@mercooler666](https://github.com/mercooler666)** — Contributor
+
+---
+
 ## 📜 License
 
 This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for full details.
