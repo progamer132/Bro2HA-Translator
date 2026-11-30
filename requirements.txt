@@ -1,0 +1,13 @@
+pyaudiowpatch>=0.2.12
+PyQt6>=6.6.0
+faster-whisper>=1.0.0
+deep-translator>=1.11.4
+scipy>=1.11.0
+numpy>=1.26.0
+keyboard>=0.13.5
+ctranslate2>=4.0.0
+nvidia-cublas-cu12>=12.1.0
+nvidia-cudnn-cu12>=9.0.0
+proc-tap>=1.1.1
+pycaw>=20240927
+psutil>=5.9.0
