@@ -9,6 +9,9 @@ Voices come from Windows: Settings > Time & language > Speech. Install more voic
 """
 
 import queue
+import re
+import subprocess
+import sys
 import threading
 import time
 
@@ -30,8 +33,20 @@ def _lcid_of(token) -> str:
         return ""
 
 
+def _mac_voices() -> list:
+    try:
+        out = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, timeout=10).stdout
+    except Exception as e:
+        print(f"[TTS] Could not list voices: {e}")
+        return []
+    return re.findall(r"^(.+?)\s+([a-z]{2,3}[_-][A-Za-z0-9]+)\s+#", out, re.MULTILINE)
+
+
 def list_voices() -> list:
-    """Returns [(name, lcid_hex)] for every installed SAPI voice. Safe to call from the GUI thread."""
+    """Returns [(name, lcid_hex)] for every installed SAPI voice (macOS: (name, locale)).
+    Safe to call from the GUI thread."""
+    if sys.platform == "darwin":
+        return _mac_voices()
     import comtypes
     import comtypes.client
     comtypes.CoInitialize()
@@ -95,7 +110,41 @@ class Speaker:
                 return tok
         return None
 
+    def _run_mac(self):
+        voices = _mac_voices()
+        while True:
+            item = self._q.get()
+            if item is None:
+                break
+            gen, text, lang = item
+            if gen != self._gen:
+                continue
+            try:
+                lang = (lang or "en").split("-")[0].lower()
+                lang = "fil" if lang == "tl" else lang
+                names = [n for n, _loc in voices]
+                matching = [n for n, loc in voices if re.split("[_-]", loc)[0] == lang]
+                default = {"en": "Samantha", "ru": "Milena"}.get(lang)
+                command = ["say", "-r", str(175 + int(self.rate) * 20)]
+                if self.voice_name in names:
+                    command += ["-v", self.voice_name]
+                elif matching:
+                    command += ["-v", default if default in matching else matching[0]]
+                # text goes through stdin so it is never parsed as an option
+                proc = subprocess.Popen(command, stdin=subprocess.PIPE)
+                proc.stdin.write(text.encode("utf-8"))
+                proc.stdin.close()
+                while proc.poll() is None:
+                    if gen != self._gen:
+                        proc.terminate()
+                        break
+                    time.sleep(0.05)
+            except Exception as e:
+                print(f"[TTS] Speak failed: {e}")
+
     def _run(self):
+        if sys.platform == "darwin":
+            return self._run_mac()
         try:
             import comtypes
             import comtypes.client

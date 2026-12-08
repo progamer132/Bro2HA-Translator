@@ -18,7 +18,6 @@ import sys
 import queue
 import ctypes
 
-import keyboard
 import ctranslate2
 
 from PyQt6.QtCore import Qt, pyqtSignal, QObject, QTimer, QSize, QRectF
@@ -32,8 +31,16 @@ from config import load_settings, save_settings, BASE_DIR
 from ui_components import (
     DragArea, LevelMeter, AppRow, SettingsDialog, make_font, IconButton, LogoButton,
 )
-from loopback_capture import get_wasapi_loopback_devices, get_default_input_device, WASAPILoopbackCapture
-from app_audio_capture import get_active_audio_apps, ProcessLoopbackCapture
+IS_MAC = sys.platform == "darwin"
+if IS_MAC:
+    import mac_system
+    import mac_system as keyboard
+    from mac_audio import (get_wasapi_loopback_devices, get_default_input_device, WASAPILoopbackCapture,
+                           get_active_audio_apps, ProcessLoopbackCapture)
+else:
+    import keyboard
+    from loopback_capture import get_wasapi_loopback_devices, get_default_input_device, WASAPILoopbackCapture
+    from app_audio_capture import get_active_audio_apps, ProcessLoopbackCapture
 from transcriber import TranscriberWorker
 from translators import make_translator
 import tts
@@ -494,6 +501,13 @@ class Bro2HAWindow(QWidget):
         self.tgt_combo.currentIndexChanged.connect(self._on_language_changed)
         h.addWidget(self.tgt_combo)
 
+        if IS_MAC:
+            # the system font is wider than Segoe UI: give the pickers room, drop the repeated brand
+            self.brand.hide()
+            self.brand_dot.hide()
+            self.src_combo.setFixedWidth(190)
+            self.tgt_combo.setFixedWidth(190)
+
         h.addStretch(1)
 
         self.status_lbl = QLabel("", self.header)
@@ -605,11 +619,11 @@ class Bro2HAWindow(QWidget):
         lv = QVBoxLayout(left)
         lv.setContentsMargins(20, 20, 20, 20)
         lv.setSpacing(10)
-        title = QLabel("Everything on this PC", left)
+        title = QLabel("Everything on this Mac" if IS_MAC else "Everything on this PC", left)
         title.setObjectName("emptyTitle")
         lv.addWidget(title)
         desc = QLabel("Translates all sound that plays through your speakers or headphones "
-                      "(system loopback). Apps are not separated.", left)
+                      "(system audio). Apps are not separated.", left)
         desc.setObjectName("subtitle")
         desc.setWordWrap(True)
         lv.addWidget(desc)
@@ -1095,6 +1109,9 @@ class Bro2HAWindow(QWidget):
     def _set_click_through(self, locked: bool):
         self.is_locked = locked
         try:
+            if IS_MAC:
+                mac_system.set_click_through(self, locked)
+                return
             hwnd = int(self.winId())
             ex = ctypes.windll.user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
             if locked:
@@ -1108,6 +1125,13 @@ class Bro2HAWindow(QWidget):
         self._set_click_through(not self.is_locked)
 
     # ------------------------------------------------------------ window
+    def showEvent(self, event):
+        super().showEvent(event)
+        # Qt recreates the native window when flags change, so re-apply every time
+        if IS_MAC:
+            mac_system.float_over_fullscreen(self)
+            mac_system.set_click_through(self, self.is_locked)
+
     def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -1165,6 +1189,9 @@ def main():
     except Exception:
         pass
     app = QApplication(sys.argv)
+    if IS_MAC:
+        app.setStyle("Fusion")  # the native style ignores parts of the stylesheet
+        app.styleHints().setColorScheme(Qt.ColorScheme.Dark)  # all themes are dark
     from PyQt6.QtGui import QIcon
     app.setWindowIcon(QIcon(os.path.join(BASE_DIR, "icon.ico")))
     app.setApplicationName("Bro2HA Translator")

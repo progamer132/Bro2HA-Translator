@@ -4,9 +4,10 @@
 
 # Bro2HA Translator
 
-### Real-Time In-Game & Desktop Speech Translation for Windows
+### Real-Time In-Game & Desktop Speech Translation for Windows & macOS
 
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=flat-square&logo=windows&logoColor=white)](https://github.com)
+[![Platform: macOS](https://img.shields.io/badge/Platform-macOS%2013%2B-000000?style=flat-square&logo=apple&logoColor=white)](#-macos)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![STT: Faster--Whisper](https://img.shields.io/badge/STT-faster--whisper%20(CUDA%20%2F%20CPU)-76B900?style=flat-square&logo=nvidia&logoColor=white)](https://github.com/SYSTRAN/faster-whisper)
 [![UI: PyQt6](https://img.shields.io/badge/GUI-PyQt6%20%26%20Cupertino%20Vibrancy-41CD52?style=flat-square&logo=qt&logoColor=white)](https://riverbankcomputing.com/software/pyqt/)
@@ -15,7 +16,13 @@
 
 *Translate what your foreign teammates are saying in Discord or games in real time — with zero background noise pollution, live bilingual transcriptions, and gamer-ready overlay pass-through.*
 
-[Features](#-key-features) • [Architecture](#-how-it-works) • [Quick Setup](#-quick-setup-1-click) • [Manual Installation](#-manual-installation) • [Controls & Hotkeys](#-controls--hotkeys) • [Translation Engines](#-translation-engines) • [Settings Deep Dive](#-configuration--settings) • [Troubleshooting](#-troubleshooting--faq)
+<img src="docs/screenshots/live-translation.png" alt="Live bilingual transcript" width="840" />
+
+<img src="docs/screenshots/source-picker.png" alt="Choosing a sound source" width="560" /> <img src="docs/screenshots/settings.png" alt="Settings" width="270" />
+
+<sub>Screenshots from the macOS version with sample phrases.</sub>
+
+[macOS](#-macos) • [Features](#-key-features) • [Architecture](#-how-it-works) • [Quick Setup](#-quick-setup-1-click) • [Manual Installation](#-manual-installation) • [Controls & Hotkeys](#-controls--hotkeys) • [Translation Engines](#-translation-engines) • [Settings Deep Dive](#-configuration--settings) • [Troubleshooting](#-troubleshooting--faq)
 
 ---
 
@@ -23,7 +30,7 @@
 
 ## 💡 What is Bro2HA Translator?
 
-**Bro2HA Translator** is a lightweight, low-latency live captioning and speech translation application built for Windows. It is designed specifically for gamers, streamers, and remote teams who play or communicate with non-English speakers (Russian, Ukrainian, Filipino/Tagalog, Spanish, French, German, Polish, Japanese, Chinese, and more).
+**Bro2HA Translator** is a lightweight, low-latency live captioning and speech translation application built for Windows and macOS. It is designed specifically for gamers, streamers, and remote teams who play or communicate with non-English speakers (Russian, Ukrainian, Filipino/Tagalog, Spanish, French, German, Polish, Japanese, Chinese, and more).
 
 Unlike standard speech-to-text tools that capture your entire desktop output (and get confused by background gunfire, explosions, footsteps, and Spotify music), Bro2HA Translator features **per-application WASAPI loopback capture**. It isolates and listens **strictly to the sound of one target application** (e.g. Discord, Telegram, a browser, or an in-game voice process) while completely ignoring all other audio on your system.
 
@@ -109,6 +116,28 @@ flowchart TD
         OUT -.-> TTS["Offline Windows SAPI 5\n(Per-row 🔊 or Auto-Mic)"]
     end
 ```
+
+---
+
+## 🍎 macOS
+
+Works on Apple Silicon and Intel Macs with **macOS 13 Ventura or newer**. Python does not need to be installed.
+
+```bash
+git clone https://github.com/progamer132/Bro2HA-Translator.git
+cd Bro2HA-Translator
+./run.command
+```
+
+You can also double-click `run.command` in Finder. If you downloaded a ZIP and macOS blocks the file, run `bash run.command` in Terminal from the project folder.
+
+The first start downloads Python and the libraries, and the first recognition downloads the Whisper model.
+
+Permissions (System Settings › Privacy & Security), granted to Terminal:
+- **Screen & System Audio Recording**: computer sound and single-app capture. Restart the app after allowing it.
+- **Microphone**: "Translate my voice".
+
+Differences from Windows: recognition runs on the CPU, the app list does not show which app is playing, read-aloud uses macOS voices. Default hotkeys use the **Control** key.
 
 ---
 

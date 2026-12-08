@@ -9,6 +9,7 @@ ui_components.py - Reusable widgets for the Bro2HA Translator window.
 """
 
 import os
+import sys
 import math
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QFileInfo, QSize, QRectF, QPointF
@@ -24,13 +25,15 @@ from PyQt6.QtWidgets import (
 
 from config import THEMES, apply_theme
 
+IS_MAC = sys.platform == "darwin"
+
 
 # ---------------------------------------------------------------- helpers
 
 def make_font(family_list: str, size: int, bold: bool = False) -> QFont:
     """Returns a QFont for the first family in a comma-separated list that is installed."""
     installed = set(QFontDatabase.families())
-    chosen = "Segoe UI"
+    chosen = QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont).family()
     for name in [f.strip() for f in family_list.split(",") if f.strip()]:
         if name in installed:
             chosen = name
@@ -375,14 +378,21 @@ class HotkeyEdit(QPushButton):
             return
         mods = event.modifiers()
         parts = []
-        if mods & Qt.KeyboardModifier.ControlModifier:
+        # On macOS Qt reports Command as Control and the Control key as Meta
+        if IS_MAC and mods & Qt.KeyboardModifier.MetaModifier:
             parts.append("ctrl")
+        if mods & Qt.KeyboardModifier.ControlModifier:
+            parts.append("cmd" if IS_MAC else "ctrl")
         if mods & Qt.KeyboardModifier.AltModifier:
             parts.append("alt")
         if mods & Qt.KeyboardModifier.ShiftModifier:
             parts.append("shift")
         name = _KEY_NAMES.get(Qt.Key(key))
-        if name is None:
+        if IS_MAC:
+            # physical key code: independent of the keyboard layout
+            from mac_system import KEY_NAMES
+            name = KEY_NAMES.get(event.nativeVirtualKey())
+        elif name is None:
             seq = QKeySequence(key).toString(QKeySequence.SequenceFormat.PortableText).lower()
             name = seq or ""
         if not name:
@@ -413,7 +423,7 @@ class SettingsDialog(QDialog):
     settingsChanged = pyqtSignal(dict)
 
     MODELS = [
-        ("auto", "Auto (best for this PC)"),
+        ("auto", "Auto (best for this computer)"),
         ("small", "small - fastest, lowest quality"),
         ("medium", "medium - balanced"),
         ("large-v3-turbo", "large-v3-turbo - fast and accurate (GPU)"),
@@ -557,8 +567,9 @@ class SettingsDialog(QDialog):
         self._slider_row(root, host, "Speed", -5, 5, int(self.s.get("tts_rate", 0)),
                          lambda v: f"{v:+d}", lambda v: self._set("tts_rate", int(v)))
 
-        hint = QLabel("More voices (Filipino, Ukrainian, ...) can be installed in Windows Settings › "
-                      "Time & language › Speech.", host)
+        where = ("System Settings › Accessibility › Spoken Content › System Voice › Manage Voices." if IS_MAC
+                 else "Windows Settings › Time & language › Speech.")
+        hint = QLabel("More voices (Filipino, Ukrainian, ...) can be installed in " + where, host)
         hint.setObjectName("muted")
         hint.setWordWrap(True)
         root.addWidget(hint)

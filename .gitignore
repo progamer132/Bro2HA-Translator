@@ -27,6 +27,8 @@ wheels/
 # Virtual environments
 .env
 .venv
+.uv/
+settings.json
 env/
 venv/
 ENV/

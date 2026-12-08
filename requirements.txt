@@ -1,13 +1,19 @@
-pyaudiowpatch>=0.2.12
+pyaudiowpatch>=0.2.12; sys_platform == "win32"
 PyQt6>=6.6.0
 faster-whisper>=1.0.0
 deep-translator>=1.11.4
 scipy>=1.11.0
 numpy>=1.26.0
-keyboard>=0.13.5
+keyboard>=0.13.5; sys_platform == "win32"
 ctranslate2>=4.0.0
-nvidia-cublas-cu12>=12.1.0
-nvidia-cudnn-cu12>=9.0.0
-proc-tap>=1.1.1
-pycaw>=20240927
+nvidia-cublas-cu12>=12.1.0; sys_platform == "win32"
+nvidia-cudnn-cu12>=9.0.0; sys_platform == "win32"
+proc-tap>=1.1.1; sys_platform == "win32"
+pycaw>=20240927; sys_platform == "win32"
 psutil>=5.9.0
+requests>=2.31
+sounddevice>=0.4.6; sys_platform == "darwin"
+pyobjc-framework-Cocoa>=10.0; sys_platform == "darwin"
+pyobjc-framework-ScreenCaptureKit>=10.0; sys_platform == "darwin"
+pyobjc-framework-CoreMedia>=10.0; sys_platform == "darwin"
+pyobjc-framework-libdispatch>=10.0; sys_platform == "darwin"
